@@ -17,10 +17,12 @@ resource "aws_acm_certificate_validation" "apex_cloudfront" {
 }
 
 resource "aws_cloudfront_distribution" "apex_redirect" {
-  aliases     = [var.domain_name]
-  enabled     = true
-  comment     = "Redirect marotodiego.com to www"
-  price_class = "PriceClass_All"
+  aliases = [var.domain_name]
+  enabled = true
+  # Only an A alias points here; enable IPv6 together with an AAAA record.
+  is_ipv6_enabled = false
+  comment         = "Redirect marotodiego.com to www"
+  price_class     = "PriceClass_All"
 
   # CloudFront requires an origin. The viewer request function answers apex
   # requests at the edge, so this distribution needs no S3 access grant.

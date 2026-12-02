@@ -23,13 +23,18 @@ dryrun=()
 echo "==> Building"
 npm ci
 npm run build
-generated_images=(opengraph-image apple-icon work/github-migration/opengraph-image)
-for file in index.html work/github-migration.html robots.txt sitemap.xml "${generated_images[@]}"; do
+for file in index.html robots.txt sitemap.xml opengraph-image apple-icon; do
   [[ -f "out/$file" ]] || { echo "Expected out/$file not found" >&2; exit 1; }
 done
 
+# Next exports metadata images (opengraph-image, apple-icon, …) as extensionless PNGs.
+# Discover them instead of listing routes by hand (while-read: macOS ships bash 3.2, no mapfile).
+generated_images=()
+while IFS= read -r img; do generated_images+=("$img"); done < <(cd out && find . -type f ! -name '*.*' ! -path './_next/*' | sed 's#^\./##' | sort)
+
 no_cache="max-age=0,no-cache,no-store,must-revalidate"
 
+# _next/static is never pruned (no --delete): old chunks stay so cached HTML keeps working.
 echo "==> Uploading build assets (immutable)"
 aws s3 sync out/_next/static/ "${BUCKET}_next/static/" ${dryrun[@]+"${dryrun[@]}"} --region "$REGION" \
   --cache-control "max-age=31536000, immutable"

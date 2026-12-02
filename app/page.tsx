@@ -16,7 +16,7 @@ const description =
   'Freelance Cloud & DevOps architect working remotely for clients worldwide. AWS, Azure, Kubernetes, Terraform, CI/CD and security for regulated environments.';
 
 export const metadata: Metadata = {
-  title,
+  title: { absolute: title },
   description,
   alternates: { canonical: '/' },
   openGraph: { type: 'website', locale: 'en_US', url: '/', siteName: 'marotodiego.com', title, description },
