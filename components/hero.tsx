@@ -1,121 +1,78 @@
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
-import Image from 'next/image';
-import { GithubIcon, LinkedinIcon, MailIcon, RssIcon } from 'lucide-react';
-
-function Prompt() {
-  return (
-    <>
-      <span className="text-primary">diek@portfolio</span>
-      <span className="text-muted-foreground">:</span>
-      <span className="text-foreground/70">~</span>
-      <span className="text-muted-foreground">$ </span>
-    </>
-  );
-}
+import { ArrowRightIcon } from 'lucide-react';
+import { contact, facts, profile, spec } from '@/lib/content';
 
 export default function Hero() {
   return (
-    <section className="relative border-b border-border">
-      <div className="container mx-auto px-4 py-16 md:py-24">
-        <div className="max-w-3xl">
-          <div className="flex items-center gap-4 mb-8">
-            <Image
-              src="/images/penguin-logo.png"
-              alt="Penguin logo"
-              width={64}
-              height={64}
-              className="border border-border"
-            />
-            <p className="text-xs md:text-sm text-muted-foreground">
-              Last login: today on ttys001
-              <br />
-              type a command to explore the portfolio
-            </p>
-          </div>
+    <section className="relative overflow-hidden">
+      <div className="bg-grid pointer-events-none absolute inset-0" aria-hidden="true" />
 
-          <div className="space-y-4 text-sm md:text-base">
-            <div>
-              <p>
-                <Prompt />
-                whoami
-              </p>
-              <h1 className="text-2xl md:text-4xl font-bold mt-1">Diego Maroto</h1>
-            </div>
+      <div className="container relative grid gap-12 pb-20 pt-16 md:pb-28 md:pt-24 lg:grid-cols-12 lg:items-end">
+        <div className="lg:col-span-7">
+          <p className="inline-flex items-center gap-2 border border-border bg-background/70 px-3 py-1 font-mono text-xs text-muted-foreground">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal-ok opacity-60 motion-reduce:hidden" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-signal-ok" />
+            </span>
+            Open to new freelance engagements · worldwide
+          </p>
 
-            <div>
-              <p>
-                <Prompt />
-                cat role.txt
-              </p>
-              <p className="text-lg md:text-2xl font-bold text-primary mt-1">Cloud &amp; DevOps Architect</p>
-            </div>
+          <p className="mt-8 font-mono text-sm text-muted-foreground">
+            {profile.name} <span className="text-primary">/</span> {profile.role}
+          </p>
+          <h1 className="mt-3 text-balance text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
+            {profile.headline}
+          </h1>
+          <p className="mt-6 max-w-xl text-lg text-muted-foreground">{profile.summary}</p>
 
-            <div>
-              <p>
-                <Prompt />
-                cat bio.txt
-              </p>
-              <p className="text-muted-foreground max-w-2xl mt-1">
-                I craft resilient cloud platforms that automate workflows and scale securely. Specializing in AWS,
-                Terraform and CI/CD with a security-first mindset.
-              </p>
-            </div>
-
-            <div>
-              <p>
-                <Prompt />
-                ls ~/links
-              </p>
-              <div className="flex flex-wrap gap-x-6 gap-y-2 mt-1">
-                <Link
-                  href="https://github.com/diekotto"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
-                >
-                  <GithubIcon className="h-4 w-4" /> github
-                </Link>
-                <Link
-                  href="https://www.linkedin.com/in/diegomaroto"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
-                >
-                  <LinkedinIcon className="h-4 w-4" /> linkedin
-                </Link>
-                <Link
-                  href="https://dev.to/diek"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
-                >
-                  <RssIcon className="h-4 w-4" /> dev.to
-                </Link>
-                <Link
-                  href="mailto:hola@marotodiego.com"
-                  className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
-                >
-                  <MailIcon className="h-4 w-4" /> email
-                </Link>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-4 pt-2">
-              <Button asChild className="border border-primary/50 bg-primary/10 text-primary hover:bg-primary/20">
-                <Link href="#contact">./contact.sh</Link>
-              </Button>
-              <Button asChild variant="outline">
-                <Link href="#projects">./list-projects.sh</Link>
-              </Button>
-            </div>
-
-            <p className="pt-2">
-              <Prompt />
-              <span className="term-cursor" aria-hidden="true" />
-            </p>
+          <div className="mt-10 flex flex-wrap gap-3">
+            <a
+              href={contact.mailto}
+              className="group inline-flex h-11 items-center gap-2 bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+            >
+              Start a project
+              <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </a>
+            <a
+              href="#work"
+              className="inline-flex h-11 items-center border border-border bg-background/70 px-5 text-sm font-medium transition-colors hover:border-foreground/40"
+            >
+              See selected work
+            </a>
           </div>
         </div>
+
+        <aside className="border border-border bg-card lg:col-span-5" aria-label="Profile summary">
+          <div className="flex items-center justify-between border-b border-border px-4 py-2.5 font-mono text-xs text-muted-foreground">
+            <span>
+              <span className="text-primary">$</span> diek --describe
+            </span>
+            <span aria-hidden="true">● ● ●</span>
+          </div>
+          <dl className="divide-y divide-border font-mono text-[13px]">
+            {spec.map(({ key, value }) => (
+              <div key={key} className="grid grid-cols-[6.5rem_1fr] gap-3 px-4 py-2.5">
+                <dt className="text-muted-foreground">{key}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="border-t border-border px-4 py-2.5 font-mono text-xs text-muted-foreground">
+            <span className="text-primary">$</span>
+            <span className="term-cursor" aria-hidden="true" />
+          </p>
+        </aside>
+      </div>
+
+      <div className="container relative">
+        {/* gap-px over a border-colored background draws the table rules without per-cell border logic */}
+        <dl className="grid grid-cols-2 gap-px border border-border bg-border md:grid-cols-4">
+          {facts.map(({ value, label }) => (
+            <div key={label} className="flex flex-col-reverse bg-background px-4 py-6 md:px-6 md:py-8">
+              <dt className="mt-1 font-mono text-xs text-muted-foreground">{label}</dt>
+              <dd className="text-3xl font-semibold tracking-tight md:text-4xl">{value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );

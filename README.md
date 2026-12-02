@@ -1,17 +1,17 @@
 # marotodiego.com
 
-My personal portfolio — a **Cloud & DevOps architect's résumé presented as a terminal session**. Every section is the output of a command (`$ cat about.md`, `$ ls projects/`, `$ cat experience.log`), rendered in a single phosphor-green-on-slate terminal skin with JetBrains Mono throughout.
+My freelance portfolio — **Cloud & DevOps architect, available for freelance projects worldwide**. Styled as a technical datasheet: indexed sections, key/value tables and hairline rules in IBM Plex Sans + Mono, with a single amber accent.
 
 Live at **[www.marotodiego.com](https://www.marotodiego.com)**.
 
-The design language (colors, typography, the shell-prompt metaphor) is documented in [`DESIGN.md`](DESIGN.md).
+The design language is documented in [`DESIGN.md`](DESIGN.md). All page copy lives in [`lib/content.ts`](lib/content.ts) — keep it in sync with the CV.
 
 ## Tech stack
 
 - **Framework:** Next.js 15 (App Router) with React 19, exported as a fully static site (`output: 'export'`)
-- **UI:** shadcn/ui on Radix primitives, `lucide-react` icons
-- **Styling:** Tailwind CSS, dark theme by default (light "paper terminal" toggle via `next-themes`)
-- **Font:** JetBrains Mono (`next/font/google`)
+- **UI:** plain components, `lucide-react` icons
+- **Styling:** Tailwind CSS, dark theme by default (light "paper" toggle via `next-themes`)
+- **Fonts:** IBM Plex Sans + IBM Plex Mono (`next/font/google`)
 - **Hosting:** S3 (private origin) behind CloudFront, on AWS — provisioned with Terraform
 - **CI/CD:** GitHub Actions
 
@@ -36,16 +36,14 @@ npm run fmt      # prettier --write .
 
 ```
 app/                 # Next.js App Router: layout.tsx, page.tsx, globals.css
-components/           # Section components (hero, about, skills, …) + section-heading
-  └── ui/             # shadcn/ui primitives
-hooks/                # Custom React hooks
-lib/                  # Shared utilities
+components/           # Section components (hero, services, work, …) + section shell
+lib/content.ts        # All page copy (single source of truth)
 public/               # Static assets (icons, etc.)
 terraform/            # AWS infrastructure (S3, CloudFront, ACM, Route53, apex redirect)
 .github/workflows/    # deploy-web.yml (site), terraform.yml (infra)
 ```
 
-`app/page.tsx` composes the page in order: Hero → About → Skills → Certifications → Projects → Community → Experience → Education → Awards → Contact → Footer.
+`app/page.tsx` composes the page in order: Hero → Services → Work → Engagement → Experience → Stack → Open source → Credentials → Contact → Footer.
 
 ## Deployment
 

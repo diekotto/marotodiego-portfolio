@@ -1,27 +1,25 @@
 import Hero from '@/components/hero';
-import About from '@/components/about';
-import Skills from '@/components/skills';
-import Certifications from '@/components/certifications';
-import Projects from '@/components/projects';
-import Community from '@/components/community';
+import Services from '@/components/services';
+import Work from '@/components/work';
+import Engagement from '@/components/engagement';
 import Experience from '@/components/experience';
-import Education from '@/components/education';
-import Awards from '@/components/awards';
+import Stack from '@/components/stack';
+import OpenSource from '@/components/open-source';
+import Credentials from '@/components/credentials';
 import Contact from '@/components/contact';
 import Footer from '@/components/footer';
 
 export default function Home() {
   return (
-    <main className="min-h-screen">
+    <main id="top" className="min-h-screen">
       <Hero />
-      <About />
-      <Skills />
-      <Certifications />
-      <Projects />
-      <Community />
+      <Services />
+      <Work />
+      <Engagement />
       <Experience />
-      <Education />
-      <Awards />
+      <Stack />
+      <OpenSource />
+      <Credentials />
       <Contact />
       <Footer />
     </main>

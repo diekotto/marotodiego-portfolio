@@ -1,89 +1,107 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { MoonIcon, SunIcon, MenuIcon, XIcon } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { MenuIcon, MoonIcon, SunIcon, XIcon } from 'lucide-react';
 import { useTheme } from 'next-themes';
+import { contact } from '@/lib/content';
+
+const navItems = [
+  { name: 'Services', href: '#services' },
+  { name: 'Work', href: '#work' },
+  { name: 'Engagement', href: '#engagement' },
+  { name: 'Experience', href: '#experience' },
+  { name: 'Open source', href: '#open-source' },
+];
+
+function ThemeToggle() {
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  const isDark = resolvedTheme === 'dark';
+  return (
+    <button
+      type="button"
+      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      className="inline-flex h-10 w-10 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
+      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+    >
+      {/* Render a fixed-size placeholder until mounted to avoid a hydration mismatch */}
+      {mounted ? (
+        isDark ? (
+          <SunIcon className="h-4 w-4" />
+        ) : (
+          <MoonIcon className="h-4 w-4" />
+        )
+      ) : (
+        <span className="h-4 w-4" />
+      )}
+    </button>
+  );
+}
 
 export default function Navbar() {
-  const { theme, setTheme } = useTheme();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const navItems = [
-    { name: 'About', href: '#about' },
-    { name: 'Skills', href: '#skills' },
-    { name: 'Projects', href: '#projects' },
-    { name: 'Community', href: '#community' },
-    { name: 'Experience', href: '#experience' },
-    { name: 'Contact', href: '#contact' },
-  ];
 
   return (
-    <nav className="sticky top-0 z-50 w-full bg-background/90 backdrop-blur-md border-b border-border">
-      <div className="container mx-auto px-4 py-3 flex justify-between items-center gap-4">
-        <Link href="/" className="font-bold shrink-0">
-          <span className="text-primary">diek@portfolio</span>
-          <span className="text-muted-foreground">:~$</span>
-        </Link>
+    <nav className="sticky top-0 z-50 w-full border-b border-border bg-background/85 backdrop-blur-md">
+      <div className="container flex h-14 items-center justify-between gap-4">
+        <a href="#top" className="shrink-0 font-mono text-sm font-medium">
+          diego<span className="text-primary">.</span>maroto
+        </a>
 
-        {/* Desktop nav */}
-        <div className="hidden md:flex items-center gap-6">
+        {/* Desktop nav — CSS breakpoint only, no JS media query (avoids hydration flash) */}
+        <div className="hidden items-center gap-6 md:flex">
           {navItems.map((item) => (
-            <Link
+            <a
               key={item.name}
               href={item.href}
-              className="text-sm text-muted-foreground hover:text-primary transition-colors"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              ./{item.name.toLowerCase()}
-            </Link>
+              {item.name}
+            </a>
           ))}
-          {mounted && (
-            <Button variant="ghost" size="icon" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
-              {theme === 'dark' ? <SunIcon className="h-5 w-5" /> : <MoonIcon className="h-5 w-5" />}
-            </Button>
-          )}
+          <ThemeToggle />
+          <a
+            href="#contact"
+            className="inline-flex h-9 items-center border border-primary/60 px-4 text-sm font-medium text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+          >
+            Hire me
+          </a>
         </div>
 
-        {/* Mobile toggle */}
-        <Button
-          variant="ghost"
-          size="icon"
-          className="md:hidden shrink-0"
-          onClick={() => setIsMenuOpen((open) => !open)}
-        >
-          {isMenuOpen ? <XIcon className="h-6 w-6" /> : <MenuIcon className="h-6 w-6" />}
-        </Button>
+        <div className="flex items-center md:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 items-center justify-center"
+            onClick={() => setIsMenuOpen((open) => !open)}
+            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isMenuOpen}
+          >
+            {isMenuOpen ? <XIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
-      {/* Mobile dropdown */}
       {isMenuOpen && (
-        <div className="md:hidden border-b border-border bg-background p-4 flex flex-col gap-2">
-          {navItems.map((item) => (
-            <Link
+        <div className="container flex flex-col border-t border-border pb-4 md:hidden">
+          {[...navItems, { name: 'Contact', href: '#contact' }].map((item) => (
+            <a
               key={item.name}
               href={item.href}
               onClick={() => setIsMenuOpen(false)}
-              className="py-2 text-muted-foreground hover:text-primary transition-colors"
+              className="border-b border-border py-3 text-muted-foreground transition-colors hover:text-foreground"
             >
-              ./{item.name.toLowerCase()}
-            </Link>
+              {item.name}
+            </a>
           ))}
-          {mounted && (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              className="self-start"
-            >
-              {theme === 'dark' ? <SunIcon className="h-5 w-5" /> : <MoonIcon className="h-5 w-5" />}
-            </Button>
-          )}
+          <a
+            href={contact.mailto}
+            className="mt-4 inline-flex h-11 items-center justify-center bg-primary text-sm font-medium text-primary-foreground"
+          >
+            Start a project
+          </a>
         </div>
       )}
     </nav>

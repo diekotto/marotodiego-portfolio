@@ -1,198 +1,75 @@
 ## Overview
 
-The marotodiego.com portfolio is styled as a **modern terminal emulator**. The metaphor is deliberate: the site belongs to a Cloud & DevOps architect, and a terminal is where that work actually happens — so the interface presents the résumé as a shell session rather than a brochure. Every section is the output of a command (`$ cat about.md`, `$ ls projects/`, `$ cat experience.log`), the hero is a live login session that types `whoami` and `cat role.txt`, and a blinking block cursor sits at the bottom of the prompt.
+The marotodiego.com portfolio is styled as a **technical datasheet / instrument panel**. It sells one thing: a freelance Cloud & DevOps architect available to clients worldwide. The visual language borrows from spec sheets, man pages and monitoring consoles — indexed sections, key/value tables, hairline rules, monospaced metadata — without cosplaying a terminal.
 
-The aesthetic is restrained, not nostalgic: a single phosphor-green accent (`{colors.primary}`) against a calm slate background, monospaced type throughout (JetBrains Mono), hairline borders, flat surfaces, and square corners. It reads as a contemporary terminal (iTerm / Ghostty / the GitHub dark palette), not a CRT throwback — there is no scanline, glow, or all-caps shouting. The design ships in two skins driven by a single token set: a **dark terminal** (default) and a **light "paper terminal"**, toggled in the navbar.
+The previous iteration was a literal terminal emulator (every section a `diek@portfolio:~$` prompt, green-on-slate, mono everywhere, a card per item). It read as a gimmick, flattened the hierarchy and hurt long-form readability. This version keeps the technical register but earns it through structure instead of costume. **Exactly one terminal flourish remains**: the `$ diek --describe` spec panel in the hero, with a blinking cursor, where it carries real information.
 
-**Key Characteristics:**
+**Key characteristics:**
 
-- Monospaced everywhere — JetBrains Mono is the only typeface; there is no serif/sans pairing. The mono grid _is_ the brand.
-- One accent color only: phosphor green (`{colors.primary}`). It marks prompts, links, keys/titles, and the focus ring. Everything else is foreground ink or muted gray.
-- Shell-prompt section headers: each `<h2>` is a `diek@portfolio:~$ <command>` line instead of a styled title. Descriptions are written as `# comments`.
-- Flat surfaces, hairline borders: cards are terminal "panes" — a 1 px `{colors.border}` outline over a slightly raised surface in dark mode. No drop shadows, no gradients, no soft elevation.
-- Square corners universally (`{rounded.none}`). The only animated element is the blinking cursor.
-- Continuous canvas: sections are one uninterrupted terminal screen separated by thin horizontal rules, never alternating background fills.
+- Two families from one superfamily: **IBM Plex Sans** for reading (headlines, body), **IBM Plex Mono** for machine-ish metadata (labels, indices, dates, tags, key/value tables).
+- One accent: **signal amber** (`--primary`). A second semantic color, `--signal-ok` green, exists only for the "available" status LED.
+- Datasheet layout: each section is a 12-col grid — a sticky left column with `NN / LABEL` index + headline, content on the right.
+- Rows over cards: lists are rendered as ruled rows (`border-b`) or as tables drawn with the `gap-px bg-border` trick. No card-per-item soup.
+- Flat, square, no shadows, no gradients (the hero grid texture is the only background pattern).
 
 ## Colors
 
-The palette is a single token set with light (`:root`) and dark (`.dark`) values, stored as HSL triplets consumed via `hsl(var(--token))`. Dark is the default and the canonical skin.
+HSL triplets in `app/globals.css`, consumed as `hsl(var(--token))`. Dark is the default skin.
 
-### Brand & Accent
+| Token                | Dark (instrument) | Light (paper) | Use                                                    |
+| -------------------- | ----------------- | ------------- | ------------------------------------------------------ |
+| `--background`       | `#0c0d0f`         | `#f4f2ee`     | Canvas                                                 |
+| `--card`             | `#131519`         | `#fbfaf8`     | Spec panel, engagement cells, contact band, hover fill |
+| `--foreground`       | `#e6e4df`         | `#16181c`     | Headlines and primary text                             |
+| `--muted-foreground` | `#949aa3`         | `#5c6068`     | Body copy in rows, labels, metadata                    |
+| `--border`           | `#272a30`         | `#d5d1ca`     | Every rule and table line                              |
+| `--primary`          | `#f2a33a`         | `#984f06`     | Indices, area labels, CTAs, link hover, cursor, focus  |
+| `--signal-ok`        | green             | green         | Availability LED only                                  |
 
-- **Phosphor Green** (`{colors.primary}` — dark `#3fbb56` / light `#1a7f37`): The sole accent. Used for the shell prompt user@host, hyperlinks and link hover, card titles and keys (the `>` / `#` prefixes), badges/chips, the blinking cursor, and the focus ring. The light skin darkens it to keep AA contrast on the off-white background. Never used as a large fill — it is an ink accent, not a background.
-- `{colors.primary-foreground}` — dark `#0d1117` / light `#ffffff`: text/icon color when something does sit on a solid green fill (rare).
+Amber over green on purpose: green-on-dark is the developer-portfolio cliché; amber reads as instrument/console/aviation and is distinct. Light-mode amber is darkened to keep ≥ 4.5:1 on paper.
 
-### Surface
-
-- **Background** (`{colors.background}` — dark `#0d1117` / light `#f5f7fa`): The terminal canvas. The whole page shares it; sections are divided by rules, not by background changes.
-- **Card / Pane** (`{colors.card}` — dark `#161b22` / light `#ffffff`): Terminal panes sit one step off the canvas — slightly lifted in dark mode, pure white in light mode — and are defined by their border.
-- **Muted** (`{colors.muted}` — dark `#181d25` / light `#e8edf3`): Secondary chip/surface fill (skill badges, inputs).
-- **Border** (`{colors.border}` — dark `#2f353d` / light `#cfd8e0`): The hairline that defines every pane, section divider, and input. Applied globally via `* { @apply border-border }`.
-
-### Text
-
-- **Foreground** (`{colors.foreground}` — dark `#c6cdd6` / light `#1f242a`): Primary body and heading ink — a soft off-white in dark mode (never pure white, to ease eye strain like a real terminal), near-black in light mode.
-- **Muted Foreground** (`{colors.muted-foreground}` — dark `#8b939e` / light `#61696f`): Comments, captions, prompt punctuation (`:` `~` `$`), inactive nav links, and de-emphasized body copy.
-
-### Closed Palette
-
-The palette is intentionally closed: **green + foreground ink + muted gray + border**, over the canvas. There are no per-section tints, no secondary brand hues, no decorative colors. `{colors.destructive}` exists in the token set for error states but is not used in the portfolio surfaces.
+Rules: amber is ink, not fill — the only solid amber surface is the primary CTA ("Start a project"). No per-section tints.
 
 ## Typography
 
-### Font Family
+| Role             | Family | Size                      | Weight |
+| ---------------- | ------ | ------------------------- | ------ |
+| Hero headline    | Sans   | `text-4xl` → `text-6xl`   | 600    |
+| Section headline | Sans   | `text-3xl` → `text-4xl`   | 600    |
+| Item title       | Sans   | `text-lg` / `text-xl`     | 600    |
+| Body             | Sans   | `text-base` / `text-lg`   | 400    |
+| Section index    | Mono   | `text-xs` uppercase, wide | 400    |
+| Labels, tags     | Mono   | `text-xs`                 | 400    |
+| Spec table       | Mono   | `13px`                    | 400    |
 
-- **JetBrains Mono** (fallback: `ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace`) — the single typeface for the entire site, loaded via `next/font/google` in `app/layout.tsx`. Headings, body, prompts, code, labels, and buttons are all monospaced. The uniform character grid is the core of the terminal feel; there is no second family.
-
-### Hierarchy
-
-Sizes are driven with Tailwind's type scale rather than fixed tokens. The working hierarchy:
-
-| Role            | Size (Tailwind)         | Weight | Use                                                |
-| --------------- | ----------------------- | ------ | -------------------------------------------------- |
-| Hero name       | `text-2xl` → `text-4xl` | 700    | `whoami` output — "Diego Maroto"                   |
-| Hero role       | `text-lg` → `text-2xl`  | 700    | `cat role.txt` output, in `{colors.primary}` green |
-| Section command | `text-sm` → `text-base` | 400    | The `diek@portfolio:~$ <command>` prompt header    |
-| Card title      | `text-base` / `text-lg` | 600    | Pane titles, green, prefixed with `>` or `#`       |
-| Body            | `text-base`             | 400    | Paragraph copy in `{colors.foreground}`            |
-| Comment / sub   | `text-sm` / `text-base` | 400    | `# …` descriptions in `{colors.muted-foreground}`  |
-| Caption         | `text-xs` / `text-sm`   | 400    | Footer copyright, "last login" line, badges        |
-
-### Principles
-
-- **Mono for everything.** No serif body, no display sans. The single monospaced family carries the whole register.
-- **Restrained weight.** Bold (700) is reserved for the hero name/role and prompt brand; almost everything else is regular (400) or medium (500–600). There is no Black/900 display weight.
-- **No all-caps shouting and no letter-spacing tricks.** Titles read as lowercase commands and file names (`cat about.md`, `ls projects/`); the only casing convention is the prompt itself.
-- **Syntactic prefixes carry hierarchy.** Card titles use a green `>` (list item) or `#` (heading/comment) prefix via `before:content`, and descriptions open with `#`, mirroring shell/markdown grammar instead of size jumps.
+- Headlines are sentences that say something ("Platforms that hold up under audit."), not file names.
+- Uppercase + `tracking-widest` is reserved for mono labels/indices.
 
 ## Layout
 
-### Spacing System
+- `container`: max 1200px, 16px gutter on mobile, 32px from `md`.
+- Section rhythm: `py-20 md:py-28`, separated by a single `border-t`.
+- `components/section.tsx` renders the shared shell (index, label, headline, intro) and exports `Tags` (mono inline tag list).
+- Tables/grids use `gap-px` over `bg-border` so rules are always 1px and need no per-cell border logic.
+- Responsive: single column below `lg` for the section shell; inner grids collapse at `sm`/`md`. Nav switches with CSS only (`hidden md:flex` / `md:hidden`), never a JS media hook.
 
-- Tailwind's default 4 px-based scale. Common rhythm: `py-16` section padding, `mb-10` under each command header (`mb-4` when a `#` comment follows), `gap-6`/`gap-8` between cards, `p-6` card interior.
-- The hero uses `space-y-4` between prompt blocks to mimic successive command outputs scrolling in a shell.
+## Page structure
 
-### Grid & Container
+Hero (status LED, positioning, CTAs, `diek --describe` panel, facts strip) → 01 Services → 02 Selected work (+ industries) → 03 Engagement (freelance-only, worldwide, VIES/reverse charge, formats) → 04 Experience → 05 Stack → 06 Open source → 07 Credentials → 08 Contact → Footer.
 
-- Centered `container` (max-width 1152px from `xl` up, `2rem` padding) — the same container on every section, kept narrow so prompt lines and card grids share one measure.
-- Content grids: skills `lg:grid-cols-3`, certifications/awards `md:grid-cols-2`, projects/community `md:grid-cols-2` (the featured project spans `md:col-span-2`), education `md:grid-cols-3`; experience stacks full-width.
-- The hero and text blocks are constrained to `max-w-3xl` / `max-w-2xl` so prompt lines read like terminal output, not full-bleed paragraphs.
+All copy lives in `lib/content.ts`; keep it in sync with `cv/diegomaroto-cv.pdf`.
 
-### Whitespace Philosophy
+## Do / Don't
 
-Calmer than a real dense terminal but still efficient. Sections breathe vertically (`py-16`) while content stays left-aligned and grid-tight, reinforcing the "reading a log" feel. The continuous shared background with hairline dividers makes the whole page scan as one long terminal buffer.
+**Do**
 
-### Responsive Strategy
+- Keep one accent. Keep amber as ink.
+- Prefer ruled rows and tables over boxed cards.
+- Use mono only for metadata; long text is always sans.
+- Verify both skins for contrast.
 
-| Name    | Width    | Key Changes                                                                           |
-| ------- | -------- | ------------------------------------------------------------------------------------- |
-| Mobile  | < 768 px | Nav collapses to a hamburger (`md:hidden`); all content grids drop to a single column |
-| Desktop | ≥ 768 px | Inline nav links appear (`hidden md:flex`); multi-column content grids engage         |
+**Don't**
 
-**The navbar switch is CSS-only**, not JavaScript breakpoint detection — desktop links are `hidden md:flex` and the hamburger is `md:hidden`. This avoids the hydration flash/overflow that a JS `useMobile()` hook caused (the full desktop link row rendering on mobile before hydration and breaking the viewport width). The mobile menu is a normal stacked block under the bar, not an absolutely positioned overlay.
-
-#### Touch Targets
-
-Interactive controls (nav links, social links, buttons, theme toggle) use icon-button sizing (`h-10 w-10`) or generous padding to clear the 44 px touch-target guideline on mobile.
-
-#### Image Behavior
-
-The only full-color image is the penguin logo in the hero, rendered at 64 px with a 1 px `{colors.border}` frame (a "framed pane", consistent with cards). Project/community logos are 64 px framed thumbnails beside the card title, desaturated to keep the closed palette (`grayscale opacity-80`, revealing color on card hover). Logos are never large banner fills — third-party brand art must not out-shout the terminal.
-
-## Elevation & Depth
-
-| Level        | Treatment                               | Use                                                          |
-| ------------ | --------------------------------------- | ------------------------------------------------------------ |
-| 0 — Flush    | No border, shares canvas                | Body text, section backgrounds, footer band                  |
-| 1 — Hairline | `1px solid {colors.border}`             | Cards/panes, section dividers, inputs, framed logo, navbar   |
-| 2 — Raised   | `{colors.card}` one step off the canvas | Card surface in dark mode (subtle lift via fill, not shadow) |
-
-There are **no soft shadows and no blurred elevation** anywhere. Depth is expressed only by the 1 px border and, in dark mode, the slightly lighter card fill. (An earlier brutalist iteration used hard offset shadows; the terminal direction dropped them in favor of flat panes.)
-
-## Shapes
-
-### Border Radius Scale
-
-| Token            | Value | Use                                                           |
-| ---------------- | ----- | ------------------------------------------------------------- |
-| `{rounded.none}` | 0px   | Universal — cards, buttons, inputs, badges, panes, the navbar |
-
-`--radius` is set to `0rem`, so every shadcn primitive that derives from it renders square. There is no rounded tier. The only non-rectangular motif is the blinking block cursor glyph (`▋`).
-
-### Motion
-
-- **`.term-cursor`** — a `::after` block-cursor glyph in `{colors.primary}` that blinks via the `term-blink` keyframes (`1.1s steps(1) infinite`). It is the single decorative animation and appears at the end of the hero prompt. Everything else is static aside from `transition-colors` on hovers.
-
-## Components
-
-### Navigation
-
-**`navbar`** — sticky top bar, `bg-background/90` with `backdrop-blur`, 1 px bottom border.
-
-- **Brand** is a prompt, not a logo: `diek@portfolio` in `{colors.primary}` followed by `:~$` in `{colors.muted-foreground}`.
-- **Links** render as `./about`, `./skills`, … in `{colors.muted-foreground}` with `hover:text-primary`. Desktop: `hidden md:flex`. Mobile: a stacked dropdown toggled by a hamburger (`md:hidden`).
-- Includes the light/dark theme toggle (sun/moon icon button).
-
-**`section-heading`** — the shell-prompt header rendered at the top of every section (`components/section-heading.tsx`). Props: `command`, optional `className`.
-
-- Renders `<span primary>diek@portfolio</span><span muted>:</span><span foreground/70>~</span><span muted>$ </span><span foreground>{command}</span>`.
-- Commands in use: `cat about.md`, `ls -la ~/stack`, `cat certifications.txt`, `ls projects/`, `git log --author=diek ~/contributions`, `cat experience.log`, `cat education.txt`, `cat awards.txt`, `./contact.sh`.
-
-### Hero (terminal session)
-
-**`hero`** — a simulated login session, left-aligned, `max-w-3xl`. It flows from the top of the page (`py-16`/`py-24`) like a real session — never vertically centered in the viewport.
-
-- A `Last login: …` caption beside the framed penguin logo.
-- A sequence of prompt blocks (`whoami` → name, `cat role.txt` → green role, `cat bio.txt` → muted bio, `ls ~/links` → social links).
-- A local `Prompt` sub-component renders the `diek@portfolio:~$` chrome reused across blocks.
-- Ends on a bare prompt with the blinking `.term-cursor`.
-
-### Cards (terminal panes)
-
-**`card`** (`components/ui/card.tsx`) — `rounded-none border border-border bg-card text-card-foreground`. Flat pane, no shadow. The shared surface for skills, certifications, projects, community, experience, education, awards, and contact-info.
-
-- **Card title** convention: `{colors.primary}` green with a `before:content-['>_']` prefix for list-item titles (projects, community, experience, education, certifications) or `before:content-['#_']` for category headings (skills). The about feature cards color their `<h3>` green as keys.
-- Project/community cards place a 64 px desaturated framed logo thumbnail inline with the title.
-- **Card body copy is `{colors.foreground}` ink** — descriptions, achievement bullets, and award lines are real content, not comments. `{colors.muted-foreground}` is reserved for `# comments`, captions, and metadata sub-lines. Awards use a green `*` marker (no emoji).
-
-### Badges / Chips
-
-**`badge`** (`components/ui/badge.tsx`) — `rounded-none border` chips.
-
-- `default` / `outline`: green-tinted — `border-primary/40 text-primary` (with `bg-primary/10` on default). Used for project tags, education institutions, the `[featured]` award flag.
-- `secondary`: `bg-secondary text-secondary-foreground` muted chips. Used for skill lists and experience tech stacks.
-
-### Buttons
-
-**`button`** (`components/ui/button.tsx`) — square (`rounded-none`), monospaced labels.
-
-- Primary action (hero "./contact.sh"): green-tinted — `border border-primary/50 bg-primary/10 text-primary hover:bg-primary/20`.
-- `outline`: hairline-bordered transparent button (hero "./list-projects.sh", project "Code" / "View More").
-- `ghost`/`icon`: nav hamburger, theme toggle, inline icon links.
-
-### Footer
-
-**`footer`** — shares `{colors.background}`, 1 px top border.
-
-- A `diek@portfolio:~$ whoami` prompt with the role tagline beneath, green-hover social links, and a `# {year} Diego Maroto. All rights reserved.` comment line.
-
-## Do's and Don'ts
-
-### Do
-
-- Keep **everything monospaced** (JetBrains Mono). The uniform character grid is the identity.
-- Reserve `{colors.primary}` green for prompts, links, titles/keys, the cursor, and the focus ring — accents, never large fills.
-- Write section headers as shell commands (`$ cat …`, `$ ls …`) and descriptions as `# comments`.
-- Keep surfaces flat: 1 px `{colors.border}` outlines and the subtle dark-mode card lift are the only depth cues.
-- Keep every corner square (`{rounded.none}`).
-- Maintain both skins from the single token set; verify contrast in light ("paper terminal") and dark.
-- Drive responsive layout with CSS breakpoints (`hidden md:flex` / `md:hidden`), never a JS mobile hook for nav structure.
-
-### Don't
-
-- Don't introduce a second typeface or any non-monospaced text.
-- Don't add a second accent color or per-section tints — the palette is closed (green + ink + muted + border).
-- Don't add soft drop-shadows, blurred elevation, or gradients.
-- Don't round corners or add a subtle-radius tier.
-- Don't go full retro-CRT: no scanlines, phosphor glow, or all-caps shouting — this is a _modern_ terminal.
-- Don't use green as a large background fill or for body copy; it is an ink accent.
+- Don't reintroduce shell prompts as section headers — the terminal is a single accent, not the layout.
+- Don't add shadows, rounded corners, gradients or glow.
+- Don't add claims to `lib/content.ts` that aren't backed by the CV.

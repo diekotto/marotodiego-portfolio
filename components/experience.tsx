@@ -1,88 +1,27 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import SectionHeading from '@/components/section-heading';
+import Section, { Tags } from '@/components/section';
+import { experience } from '@/lib/content';
 
 export default function Experience() {
-  const experiences = [
-    {
-      title: 'Cloud & Software Engineer',
-      company: 'marotodiego.com',
-      period: '+6 years - Freelance',
-      description:
-        'Engineer focused on Kubernetes-based micro-services, serverless low-cost cloud native solutions and automated deployments.',
-      achievements: [
-        'Built Kubernetes-based micro-services in Node.js & TypeScript for high-traffic fintech apps',
-        'Automated blue/green deployments and stress-testing pipelines',
-        'Led AWS cost-optimization initiative',
-      ],
-      technologies: ['Kubernetes', 'Node.js', 'TypeScript', 'AWS', 'Automation', 'CI/CD', 'EKS', 'MongoDB'],
-    },
-    {
-      title: 'Cloud Architect',
-      company: 'Softtek',
-      period: '4 years',
-      description:
-        'Lead architect designing AWS-native, multi-account infrastructures using Terraform and GitHub Actions.',
-      achievements: [
-        'Designed and delivered AWS-native, multi-account architectures with Terraform and GitHub Actions',
-        'Championed serverless & micro-services patterns, slashing deployment times by 60%',
-        'Mentored 10+ engineers in cloud-native design, security, and IaC best practices',
-      ],
-      technologies: ['AWS', 'Terraform', 'GitHub Actions', 'Serverless', 'Microservices', 'ECS - Fargate'],
-    },
-    {
-      title: 'Software Engineer',
-      company: 'Bit2Me',
-      period: '2 years',
-      description: 'Developed crypto-exchange services and helped operations to optimize performance.',
-      achievements: [
-        'Created crypto-exchange services with NestJS, PostgreSQL & MongoDB',
-        'Highly optimized for performance, parallel pod processing in Kubernetes using Redis as semaphore',
-      ],
-      technologies: ['NestJS', 'PostgreSQL', 'MongoDB', 'Kubernetes', 'TypeScript', 'Redis'],
-    },
-  ];
-
   return (
-    <section id="experience" className="py-16 border-b border-border">
-      <div className="container mx-auto px-4">
-        <SectionHeading command="cat experience.log" className="mb-4" />
-        <p className="mb-12 max-w-3xl text-muted-foreground">
-          # My professional journey in cloud architecture and DevOps engineering.
-        </p>
-
-        <div className="space-y-8">
-          {experiences.map((exp, index) => (
-            <Card key={index}>
-              <CardHeader>
-                <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-2">
-                  <CardTitle className="text-primary before:content-['>_']">{exp.title}</CardTitle>
-                  <Badge variant="outline" className="md:self-start">
-                    {exp.period}
-                  </Badge>
+    <Section id="experience" index="04" label="Experience" title="From full-stack developer to platform architect.">
+      <ol className="border-t border-border">
+        {experience.map((item) => (
+          <li key={item.company} className="grid gap-2 border-b border-border py-8 md:grid-cols-[9rem_1fr] md:gap-8">
+            <p className="font-mono text-sm text-muted-foreground md:pt-0.5">{item.period}</p>
+            <div>
+              <h3 className="text-lg font-semibold tracking-tight">
+                {item.role} <span className="font-normal text-muted-foreground">@ {item.company}</span>
+              </h3>
+              <p className="mt-2 text-muted-foreground">{item.body}</p>
+              {item.stack && (
+                <div className="mt-4">
+                  <Tags items={item.stack} />
                 </div>
-                <p className="text-muted-foreground">@ {exp.company}</p>
-              </CardHeader>
-              <CardContent>
-                <p className="mb-4">{exp.description}</p>
-                <h4 className="font-semibold mb-2">Key Achievements:</h4>
-                <ul className="list-disc pl-5 mb-4 space-y-1">
-                  {exp.achievements.map((achievement, i) => (
-                    <li key={i}>{achievement}</li>
-                  ))}
-                </ul>
-                <div className="flex flex-wrap gap-2 mt-4">
-                  {exp.technologies.map((tech, techIndex) => (
-                    <Badge key={techIndex} variant="secondary">
-                      {tech}
-                    </Badge>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </div>
-    </section>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </Section>
   );
 }

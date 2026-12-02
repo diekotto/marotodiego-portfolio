@@ -50,3 +50,6 @@ dist-ssr
 
 # build artifacts
 /diego-portfolio.zip
+
+# personal CV (contains private contact details, kept local only)
+/cv/
