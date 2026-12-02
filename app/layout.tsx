@@ -32,7 +32,6 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: profile.name, url }],
   alternates: { canonical: '/' },
-  icons: { icon: '/cloud-icon.svg' },
   openGraph: { type: 'website', locale: 'en_US', url: '/', siteName: 'marotodiego.com', title, description },
   twitter: { card: 'summary_large_image', title, description },
 };

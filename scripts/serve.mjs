@@ -45,7 +45,9 @@ const server = http.createServer((req, res) => {
   const status = file ? 200 : 404;
   const body = file || path.join(root, '404.html');
 
-  res.writeHead(status, { 'content-type': types[path.extname(body)] || 'application/octet-stream' });
+  // The only extensionless files in the export are Next's generated PNGs (opengraph-image, apple-icon)
+  const ext = path.extname(body);
+  res.writeHead(status, { 'content-type': ext ? types[ext] || 'application/octet-stream' : 'image/png' });
   fs.createReadStream(body).pipe(res);
   console.log(status, req.method, urlPath);
 });

@@ -10,7 +10,7 @@ export default function Engagement() {
       title="How working together looks."
       intro="Clear terms up front, so we can spend our time on the platform."
     >
-      <dl className="grid gap-px border border-border bg-border md:grid-cols-3">
+      <dl className="grid gap-px border border-border bg-border sm:grid-cols-2">
         {engagement.map((item) => (
           <div key={item.title} className="bg-card p-6">
             <dt className="font-semibold">{item.title}</dt>

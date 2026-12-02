@@ -13,7 +13,7 @@ The design language is documented in [`DESIGN.md`](DESIGN.md). All page copy liv
 - **Styling:** Tailwind CSS, dark theme by default (light "paper" toggle via `next-themes`)
 - **Fonts:** IBM Plex Sans + IBM Plex Mono (`next/font/google`)
 - **Hosting:** S3 (private origin) behind CloudFront, on AWS — provisioned with Terraform
-- **CI/CD:** GitHub Actions
+- **Deploys:** manual, from a local machine (`npm run release`) — no CI
 
 ## Getting started
 
@@ -40,7 +40,7 @@ components/           # Section components (hero, services, work, …) + section
 lib/content.ts        # All page copy (single source of truth)
 public/               # Static assets (icons, etc.)
 terraform/            # AWS infrastructure (S3, CloudFront, ACM, Route53, apex redirect)
-.github/workflows/    # deploy-web.yml (site), terraform.yml (infra)
+scripts/              # release.sh (deploy), serve.mjs (local preview of ./out)
 ```
 
 `app/page.tsx` composes the page in order: Hero → Services → Work → Engagement → Experience → Stack → Open source → Credentials → Contact → Footer.
@@ -49,7 +49,9 @@ terraform/            # AWS infrastructure (S3, CloudFront, ACM, Route53, apex r
 
 The site is a static export served from a private S3 bucket through CloudFront (OAC, ACM TLS, HTTP/2+3, gzip/brotli). The apex domain 301-redirects to `www` via an API Gateway MOCK integration. All of this lives in [`terraform/`](terraform/).
 
-Deploys are triggered manually via the **Deploy to S3** GitHub Action (`workflow_dispatch`), which builds, syncs `out/` to S3 (HTML uploaded `no-cache`, hashed assets `immutable`), and lets CloudFront serve the result.
+Deploys run locally with `npm run release` (`scripts/release.sh`): it checks AWS credentials, builds, and syncs `out/` to S3 — HTML uploaded `no-cache`, hashed assets `immutable`, and Next's extensionless generated images (`opengraph-image`, `apple-icon`) re-uploaded as `image/png`. `DRYRUN=1` previews the changes; `CLOUDFRONT_DISTRIBUTION_ID` triggers an invalidation. There is no CI: GitHub Actions deploy roles were removed on purpose.
+
+Preview the exact export locally with `npm run preview` (build + minimal static server on http://localhost:3000).
 
 ## Community contributions
 

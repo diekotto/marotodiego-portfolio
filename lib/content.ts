@@ -24,6 +24,7 @@ export const spec: { key: string; value: string }[] = [
   { key: 'timezone', value: 'CET / CEST (UTC+1 / UTC+2)' },
   { key: 'languages', value: 'Spanish (native) · English (professional)' },
   { key: 'billing', value: 'EU intra-community operator (VIES)' },
+  { key: 'payment', value: 'EUR · USD · Bitcoin · stablecoins' },
   { key: 'certified', value: 'AWS Solutions Architect · Terraform' },
 ];
 
@@ -111,6 +112,10 @@ export const engagement: { title: string; body: string }[] = [
   {
     title: 'EU-ready invoicing',
     body: 'Registered in Spain as an EU intra-community operator (VIES). EU businesses are invoiced under the reverse-charge mechanism.',
+  },
+  {
+    title: 'Flexible payment',
+    body: 'Invoices in EUR or USD, paid by bank transfer — or in Bitcoin and major stablecoins if that suits your treasury better.',
   },
 ];
 
