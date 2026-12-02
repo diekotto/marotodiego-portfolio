@@ -1,20 +1,9 @@
-# 02 — h1 con nombre y rol
+# 02 — H1 con nombre y rol
 
-**Estado:** hecho (pendiente de desplegar) · **Tipo:** on-page · **Impacto:** medio
+**Estado** · Verificado en producción.
 
-## Problema
+La home tiene un `<h1>` con el nombre y el rol profesional, seguido del titular comercial. El encabezado identifica la página y facilita la navegación por títulos. Google recomienda encabezados descriptivos y advierte que su orden semántico es especialmente útil para lectores de pantalla. No hay una prioridad de ranking demostrada para este cambio.
 
-El `<h1>` era el titular comercial: "I design, secure and automate cloud platforms." No incluía ni el nombre ni "freelance", ni el rol que la gente busca ("Cloud & DevOps Architect"). Después del `<title>`, el `h1` es la señal on-page más fuerte sobre de qué trata la página.
+Cada página nueva debe tener un título que describa su propio contenido. El primer caso usa un H1 centrado en la migración de Bitbucket y Jenkins a GitHub.
 
-## Mejora
-
-En `components/hero.tsx` se intercambian las etiquetas sin cambiar el aspecto:
-
-- `<h1>`: "Diego Maroto / Freelance Cloud & DevOps Architect" (la línea pequeña en mono).
-- El titular grande pasa a ser un `<p>` con los mismos estilos.
-
-La jerarquía queda así: `h1` dice quién eres y qué ofreces, los `h2` son las secciones y los `h3` los elementos.
-
-## Verificación
-
-`grep -o '<h1[^>]*>.*</h1>' out/index.html` debe mostrar el nombre y el rol.
+[Guía de SEO de Google](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import Section from '@/components/section';
 import { industries, work } from '@/lib/content';
 
@@ -15,7 +16,18 @@ export default function Work() {
           <li key={item.title} className="grid gap-2 border-b border-border py-6 md:grid-cols-[11rem_1fr] md:gap-8">
             <p className="font-mono text-xs uppercase tracking-wider text-primary md:pt-1.5">{item.area}</p>
             <div>
-              <h3 className="text-lg font-semibold tracking-tight">{item.title}</h3>
+              <h3 className="text-lg font-semibold tracking-tight">
+                {item.href ? (
+                  <Link
+                    className="underline decoration-primary/60 underline-offset-4 hover:text-primary"
+                    href={item.href}
+                  >
+                    {item.title}
+                  </Link>
+                ) : (
+                  item.title
+                )}
+              </h3>
               <p className="mt-2 text-muted-foreground">{item.body}</p>
             </div>
           </li>

@@ -35,7 +35,7 @@ npm run fmt      # prettier --write .
 ## Project structure
 
 ```
-app/                 # Next.js App Router: layout.tsx, page.tsx, globals.css
+app/                 # Next.js App Router: home, work pages and metadata routes
 components/           # Section components (hero, services, work, …) + section shell
 lib/content.ts        # All page copy (single source of truth)
 public/               # Static assets (icons, etc.)
@@ -47,11 +47,13 @@ scripts/              # release.sh (deploy), serve.mjs (local preview of ./out)
 
 ## Deployment
 
-The site is a static export served from a private S3 bucket through CloudFront (OAC, ACM TLS, HTTP/2+3, gzip/brotli). The apex domain 301-redirects to `www` via an API Gateway MOCK integration. All of this lives in [`terraform/`](terraform/).
+The site is a static export served from a private S3 bucket through CloudFront (OAC, ACM TLS, HTTP/2+3, gzip/brotli). Terraform configures the apex-to-`www` redirect and maps clean work URLs to the static export using a CloudFront Function. See the [DNS cutover and verification steps](seo/improvements/05-apex-redirect-path.md) for the transition from API Gateway.
 
-Deploys run locally with `npm run release` (`scripts/release.sh`): it checks AWS credentials, builds, and syncs `out/` to S3 — HTML uploaded `no-cache`, hashed assets `immutable`, and Next's extensionless generated images (`opengraph-image`, `apple-icon`) re-uploaded as `image/png`. `DRYRUN=1` previews the changes; `CLOUDFRONT_DISTRIBUTION_ID` triggers an invalidation. There is no CI: GitHub Actions deploy roles were removed on purpose.
+Deploys run locally with `npm run release` (`scripts/release.sh`): it checks AWS credentials, builds, and syncs `out/` to S3. Bundled assets under `_next/static` are immutable. Stable URLs, including crawler metadata and generated PNGs, use `no-cache`. `DRYRUN=1` previews the changes; `CLOUDFRONT_DISTRIBUTION_ID` triggers an invalidation. There is no CI: GitHub Actions deploy roles were removed on purpose.
 
 Preview the exact export locally with `npm run preview` (build + minimal static server on http://localhost:3000).
+
+The [SEO and acquisition plan](seo/README.md) tracks the migration offer and campaign.
 
 ## Community contributions
 

@@ -23,25 +23,42 @@ dryrun=()
 echo "==> Building"
 npm ci
 npm run build
-[[ -f out/index.html ]] || { echo "Build produced no out/index.html" >&2; exit 1; }
 
-echo "==> Uploading HTML (no-cache)"
+echo "==> Validating the static export"
+image_paths=$(node scripts/check-export.mjs)
+generated_images=()
+image_excludes=()
+while IFS= read -r img; do
+  generated_images+=("$img")
+  image_excludes+=(--exclude "$img")
+done <<< "$image_paths"
+
+no_cache="max-age=0,no-cache,no-store,must-revalidate"
+
+# _next/static is never pruned (no --delete): old chunks stay so cached HTML keeps working.
+echo "==> Uploading build assets (immutable)"
+aws s3 sync out/_next/static/ "${BUCKET}_next/static/" ${dryrun[@]+"${dryrun[@]}"} --region "$REGION" \
+  --cache-control "max-age=31536000, immutable"
+
+echo "==> Uploading HTML and other stable URLs (no-cache)"
 aws s3 sync out/ "$BUCKET" ${dryrun[@]+"${dryrun[@]}"} --region "$REGION" \
-  --cache-control "max-age=0,no-cache,no-store,must-revalidate" \
-  --exclude "*" --include "*.html"
+  --delete --cache-control "$no_cache" --exclude '_next/static/*' \
+  --exclude 'robots.txt' --exclude 'sitemap.xml' \
+  "${image_excludes[@]}"
 
-echo "==> Uploading assets (immutable, deleting stale files)"
-aws s3 sync out/ "$BUCKET" ${dryrun[@]+"${dryrun[@]}"} --region "$REGION" \
-  --delete --cache-control "max-age=31536000, immutable" --exclude "*.html"
-
-# Next exports metadata images (opengraph-image, apple-icon) as extensionless PNGs at stable paths.
-# sync can't infer their type and marks them immutable, so re-upload them as no-cache image/png.
-echo "==> Fixing content-type of generated images"
-for img in opengraph-image apple-icon; do
-  [[ -f "out/$img" ]] || { echo "Expected out/$img not found" >&2; exit 1; }
+# Next exports metadata images as extensionless PNGs at stable paths.
+echo "==> Uploading generated PNGs (no-cache)"
+for img in "${generated_images[@]}"; do
   aws s3 cp "out/$img" "${BUCKET}${img}" ${dryrun[@]+"${dryrun[@]}"} --region "$REGION" \
-    --content-type image/png --cache-control "max-age=0,no-cache,no-store,must-revalidate"
+    --content-type image/png --cache-control "$no_cache"
 done
+
+# Force metadata replacement even when S3 sync would skip an unchanged object.
+echo "==> Uploading crawler metadata (no-cache)"
+aws s3 cp out/robots.txt "${BUCKET}robots.txt" ${dryrun[@]+"${dryrun[@]}"} --region "$REGION" \
+  --content-type text/plain --cache-control "$no_cache"
+aws s3 cp out/sitemap.xml "${BUCKET}sitemap.xml" ${dryrun[@]+"${dryrun[@]}"} --region "$REGION" \
+  --content-type application/xml --cache-control "$no_cache"
 
 if [[ -n "${CLOUDFRONT_DISTRIBUTION_ID:-}" && "${DRYRUN:-}" != "1" ]]; then
   echo "==> Invalidating CloudFront ${CLOUDFRONT_DISTRIBUTION_ID}"

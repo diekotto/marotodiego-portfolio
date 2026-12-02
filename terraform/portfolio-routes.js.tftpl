@@ -1,0 +1,41 @@
+const apexHost = ${jsonencode(apex_host)};
+
+function redirect(url, querystring) {
+  // CloudFront passes the already-encoded names/values and exposes repeated
+  // values as multiValue, including the first one.
+  // cloudfront-js-2.0 has no for...of: a syntax error there takes down every request.
+  const parts = [];
+  const names = Object.keys(querystring);
+  for (let i = 0; i < names.length; i++) {
+    const entry = querystring[names[i]];
+    const items = entry.multiValue || [entry];
+    for (let j = 0; j < items.length; j++) {
+      parts.push(names[i] + '=' + items[j].value);
+    }
+  }
+
+  return {
+    statusCode: 301,
+    headers: {
+      location: { value: parts.length ? url + '?' + parts.join('&') : url },
+    },
+  };
+}
+
+function handler(event) {
+  const request = event.request;
+  const caseRoute = request.uri.match(/^(\/work\/[a-z0-9-]+)(\/|\.html)?$/);
+  const canonicalPath = caseRoute ? caseRoute[1] : request.uri;
+
+  if (request.headers.host.value.toLowerCase().split(':')[0] === apexHost) {
+    return redirect('https://www.' + apexHost + canonicalPath, request.querystring);
+  }
+
+  if (caseRoute) {
+    if (caseRoute[2]) return redirect(canonicalPath, request.querystring);
+    // Next's static export writes /work/<slug>.html with trailingSlash off.
+    request.uri = canonicalPath + '.html';
+  }
+
+  return request;
+}

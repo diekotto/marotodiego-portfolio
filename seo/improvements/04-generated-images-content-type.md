@@ -1,29 +1,13 @@
-# 04 — Content-type de imágenes generadas
+# 04 — Imágenes generadas y caché del sitemap
 
-**Estado:** hecho (pendiente de desplegar) · **Tipo:** técnica · **Impacto:** alto (previsualizaciones sociales)
+**Estado** · La imagen de la home y el icono ya responden como PNG en producción. El cambio de caché y la imagen del caso están pendientes de desplegar.
 
-## Problema
+Next exporta las imágenes sociales generadas y `apple-icon` como PNG sin extensión. [`scripts/release.sh`](../../scripts/release.sh) sube esos archivos con `Content-Type: image/png`. Reserva el caché `immutable` para los recursos de `_next/static` y vuelve a subir `robots.txt` y `sitemap.xml` con el tipo correcto y `no-cache`, incluso si S3 omitiría una actualización que solo cambia los metadatos.
 
-Next exporta `opengraph-image` y `apple-icon` como PNG **sin extensión** y en rutas que no cambian entre builds. `aws s3 sync` deduce el `Content-Type` por la extensión, así que los subía como `binary/octet-stream` y con `Cache-Control: max-age=31536000, immutable`.
-
-- Algunos crawlers sociales rechazan una imagen OG que no se sirve como `image/*`.
-- Con `immutable` en una ruta que no cambia, al rediseñar la imagen las cachés pueden seguir sirviendo la antigua durante meses.
-
-## Mejora
-
-`scripts/release.sh`: después de los `sync`, vuelve a subir ambos ficheros con:
+En el primer despliegue tras este cambio, pasar `CLOUDFRONT_DISTRIBUTION_ID` para invalidar el contenido anterior del CDN. Las cachés de cliente y las tarjetas guardadas por plataformas externas pueden requerir su propia revalidación.
 
 ```bash
-aws s3 cp "out/$img" "${BUCKET}${img}" \
-  --content-type image/png --cache-control "max-age=0,no-cache,no-store,must-revalidate"
+curl -fsSI https://www.marotodiego.com/robots.txt
+curl -fsSI https://www.marotodiego.com/sitemap.xml
+curl -fsSI https://www.marotodiego.com/work/github-migration/opengraph-image
 ```
-
-El script falla si alguno de los dos no existe en `out/`. `scripts/serve.mjs` también los sirve como `image/png` para que el preview local se comporte igual.
-
-## Verificación
-
-```bash
-curl -sI https://www.marotodiego.com/opengraph-image | grep -i -E 'content-type|cache-control'
-```
-
-Debe devolver `image/png` y `no-cache`.

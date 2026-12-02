@@ -1,33 +1,20 @@
-# 05 — Redirect del apex que conserve la ruta
+# 05 — Redirect del apex y rutas estáticas en CloudFront
 
-**Estado:** pendiente · **Tipo:** infra · **Impacto:** bajo–medio
+**Estado** · Terraform preparado. Pendiente de revisar el plan y aplicar en AWS.
 
-## Problema
+La integración regional de API Gateway redirige el apex solo en `/` y descarta la query. Una distribución de CloudFront para el apex reutiliza la validación DNS de ACM y la función de enrutado que usa `www`. La función devuelve un `301` al dominio canónico preservando la ruta y los parámetros de campaña. En `www` sirve las rutas `/work/<slug>` desde los archivos `.html` generados por Next y redirige las variantes con barra final o extensión.
 
-El apex (`marotodiego.com`) se resuelve con un API Gateway MOCK (`terraform/portfolio.tf`) que solo define el método en el recurso raíz y responde con un `Location` fijo:
+## Despliegue
 
-```hcl
-"method.response.header.Location" = "'https://www.${var.domain_name}'"
-```
-
-- `https://marotodiego.com/` → 301 a `https://www.marotodiego.com` ✔
-- `https://marotodiego.com/<cualquier-ruta>` → **403** ✘
-
-Tras [01](01-canonical-www.md) la web ya no genera enlaces al apex, pero cualquier enlace externo antiguo o escrito a mano (`marotodiego.com/sitemap.xml`, futuras `/work/...`) termina en un error. Además, el redirect pierde la ruta y la query, así que los UTMs ([07](07-analytics.md)) se perderían si alguien enlaza al apex.
-
-## Mejora
-
-Sustituir el API Gateway por una redirección que conserve ruta y query. Opciones, de más simple a más compleja:
-
-1. **CloudFront Function en una distribución para el apex** (recomendada): un `viewer-request` de pocas líneas que devuelve `301` a `https://www.marotodiego.com${uri}${querystring}`. Sin API Gateway, sin integraciones MOCK y con coste prácticamente nulo.
-2. **Bucket S3 con `redirect_all_requests_to`** detrás de CloudFront (necesario para HTTPS). Conserva la ruta, pero añade un bucket más.
-3. Mantener API Gateway y añadir un recurso `{proxy+}` con mapeo del path. Funciona, pero sigue siendo la opción más rebuscada.
-
-Así se eliminan además varios recursos de Terraform (rest api, methods, integration, deployment, stage, domain).
-
-## Verificación
+1. Revisar `terraform plan`. Debe crear la distribución y el certificado del apex, asociar la función y actualizar el alias DNS existente. La API y el certificado regional siguen activos durante el cambio de DNS.
+2. Aplicar el plan. Desplegar la web con `CLOUDFRONT_DISTRIBUTION_ID` de **www** para invalidar las copias anteriores.
+3. Comprobar los enlaces de abajo. Si es necesario revertir el alias del apex, el destino anterior está disponible en `aws_api_gateway_domain_name.redirect_custom_domain`. Conservar el CNAME de validación de ACM cuando se retire la infraestructura antigua mediante un cambio posterior.
 
 ```bash
-curl -sI https://marotodiego.com/sitemap.xml?utm_source=test | grep -i location
-# → https://www.marotodiego.com/sitemap.xml?utm_source=test
+curl -fsSI 'https://marotodiego.com/work/github-migration?utm_source=linkedin&utm_medium=post'
+curl -fsSI 'https://www.marotodiego.com/work/github-migration?utm_source=linkedin'
+curl -fsSI 'https://www.marotodiego.com/work/github-migration/'
+curl -fsSI 'https://marotodiego.com/sitemap.xml'
 ```
+
+La primera respuesta debe ser `301` al caso en `www` con ambos parámetros. La segunda debe ser `200`. Las dos últimas deben redirigir a sus URL en `www`, con la ruta del caso sin barra final.

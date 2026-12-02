@@ -53,3 +53,8 @@ dist-ssr
 
 # personal CV (contains private contact details, kept local only)
 /cv/
+
+# terraform plans and their dumps (may contain state values)
+/terraform/*.tfplan
+/terraform/*.plan.txt
+/terraform/.terraform/

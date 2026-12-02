@@ -1,19 +1,9 @@
 # 03 — Datos estructurados JSON-LD
 
-**Estado:** hecho (pendiente de desplegar) · **Tipo:** on-page · **Impacto:** medio
+**Estado** · El marcado actualizado está en el repo, pendiente de desplegar.
 
-## Problema
+El layout declara `Person`. La home describe los servicios visibles con nodos `Service` y el caso de migración describe la oferta de evaluación. Cada nodo referencia a Diego como `provider`. Schema.org deprecó `ProfessionalService`, el tipo de la versión anterior.
 
-Solo había un nodo `Person` básico (nombre, puesto, email, localidad, perfiles). Para buscadores y respuestas de IA (Google AI Overviews, ChatGPT, Perplexity), eso describe un CV, no un **servicio contratable**: faltaban el área de servicio, los servicios, los idiomas y las formas de pago.
+Validar la sintaxis y los tipos con [Schema Markup Validator](https://validator.schema.org/) y comprobar que el marcado coincide con el contenido visible. El [Rich Results Test](https://search.google.com/test/rich-results) comprueba formatos enriquecidos compatibles con Google. Google no exige datos estructurados especiales para sus funciones de IA.
 
-## Mejora
-
-`@graph` en `app/layout.tsx` con dos nodos enlazados por `@id`:
-
-- **`Person`**: añade `knowsLanguage` (es, en) y `knowsAbout` (AWS, Azure, Kubernetes, Terraform, GitHub Actions, CI/CD, platform engineering, cloud security).
-- **`ProfessionalService`**: `areaServed: Worldwide`, `currenciesAccepted`, `paymentAccepted`, imagen y un `OfferCatalog` generado desde `services` en `lib/content.ts`. Si cambian los servicios en la web, el JSON-LD se actualiza solo.
-
-## Verificación
-
-- [Rich Results Test](https://search.google.com/test/rich-results) y [Schema Markup Validator](https://validator.schema.org/) sobre `https://www.marotodiego.com` tras desplegar.
-- Mantener coherencia: si cambian las formas de pago o los idiomas en `lib/content.ts`, revisar también este bloque.
+[Schema.org Service](https://schema.org/Service) · [Funciones de IA de Google](https://developers.google.com/search/docs/appearance/ai-features)

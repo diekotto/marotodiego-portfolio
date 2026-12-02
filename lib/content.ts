@@ -1,7 +1,8 @@
 // Single source of truth for the portfolio copy. Keep it in sync with cv/diegomaroto-cv.pdf.
 
-// Canonical origin. Must be www: the apex domain only 301s "/" and returns 403 for every other path.
+// Canonical origin. The apex redirects to www.
 export const siteUrl = 'https://www.marotodiego.com';
+export const githubMigrationPath = '/work/github-migration';
 
 export const contact = {
   email: 'hola@marotodiego.com',
@@ -70,11 +71,12 @@ export const services: { title: string; body: string; tags: string[] }[] = [
   },
 ];
 
-export const work: { area: string; title: string; body: string }[] = [
+export const work: { area: string; title: string; body: string; href?: string }[] = [
   {
     area: 'CI/CD · Migration',
     title: '2,000+ repositories from Bitbucket to GitHub',
     body: 'Led the migration and modernized Jenkins pipelines into reusable GitHub Actions workflows with standard testing, security validation and deployment stages.',
+    href: githubMigrationPath,
   },
   {
     area: 'AI governance · Banking',

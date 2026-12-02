@@ -1,76 +1,31 @@
-# Estrategia SEO y visibilidad
+# SEO y captación freelance
 
-Objetivo: captar clientes freelance (remoto, cualquier país) para trabajos de Cloud & DevOps. La web es el destino; los canales llevan tráfico hacia ella.
+El objetivo de la primera campaña es generar conversaciones con equipos que ya estén planificando una migración de Bitbucket y Jenkins a GitHub y GitHub Actions. El portfolio acredita una migración de más de 2.000 repositorios y ofrece una evaluación inicial en [`/work/github-migration`](../app/work/github-migration/page.tsx). Las búsquedas públicas muestran herramientas y consultoras que ofrecen migraciones. Quedan por validar el comprador, el alcance que contrataría y las consultas que atraen a ese comprador.
 
-## Punto de partida
+## Primera campaña de cuatro semanas
 
-- Web de una sola página, en inglés, exportada como estático (S3 + CloudFront).
-- Sin analítica ni Search Console: hoy no sabemos cuántas visitas hay ni de dónde vienen.
-- Hasta diciembre de 2026 el dominio canónico apuntaba al apex, que devuelve 403 en cualquier ruta salvo `/`. Previsualizaciones sociales y sitemap rotos (corregido, ver [01](improvements/01-canonical-www.md)).
+1. **Semana 1.** Revisar qué detalles del caso se pueden publicar, desplegar y comprobar la página y el contacto. Configurar [Search Console](improvements/06-search-console.md) y empezar el [registro de conversaciones](improvements/07-analytics.md).
+2. **Semana 2.** Alinear el perfil de [LinkedIn](improvements/10-linkedin.md) con la oferta. Compartir la página con antiguos clientes, colegas y responsables de plataforma con una migración prevista. Probar también con consultoras que necesiten un especialista para entregarla.
+3. **Semana 3.** Dar seguimiento a las conversaciones y publicar una lección del caso orientada a responsables de plataforma. Ajustar el alcance de la evaluación si varias conversaciones señalan la misma necesidad.
+4. **Semana 4.** Revisar conversaciones cualificadas, propuestas y contratos por canal. Si aparecen proyectos activos con un problema repetido, profundizar en el caso y la oferta. Si solo hay interés técnico, revisar el comprador y el mensaje antes de ampliar contenidos o canales.
 
-## Expectativas realistas
+Una conversación cuenta como cualificada si hay una migración prevista, el alcance encaja con la oferta y se acuerda un siguiente paso. Un presupuesto aún sin confirmar se anota como tal. Los clics, impresiones y posiciones ayudan a diagnosticar visibilidad. El plazo del SEO y el potencial de las consultas se revisarán con datos de Search Console cuando haya una muestra suficiente.
 
-- Las búsquedas genéricas ("freelance AWS architect", "DevOps consultant") las dominan Toptal, Upwork, Malt y LinkedIn. Una web personal no va a competir ahí.
-- El SEO tarda de 6 a 12 meses en dar resultados. Sirve como base a largo plazo, no como fuente de clientes el próximo mes.
-- Para resultados a corto plazo: LinkedIn, plataformas freelance y contactos directos.
+## Estado de las mejoras
 
-## Tesis
+| Mejora                                                                                | Estado                                                                         |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| [01 · Dominio canónico en www](improvements/01-canonical-www.md)                      | Verificado en producción                                                       |
+| [02 · H1 con nombre y rol](improvements/02-h1-name-role.md)                           | Verificado en producción                                                       |
+| [03 · Datos estructurados](improvements/03-structured-data.md)                        | `Person` y `Service` preparados en el repo                                     |
+| [04 · Imágenes y caché del sitemap](improvements/04-generated-images-content-type.md) | PNG de la home en producción. Caché e imagen del caso pendientes de despliegue |
+| [05 · Redirect y rutas en CloudFront](improvements/05-apex-redirect-path.md)          | Terraform preparado. Pendiente de aplicar y validar en AWS                     |
+| [06 · Search Console](improvements/06-search-console.md)                              | Revisar acceso y verificar propiedad si hace falta                             |
+| [07 · Medición](improvements/07-analytics.md)                                         | Registro y UTMs definidos. Analítica web opcional                              |
+| [08 · Primera página de oferta y caso](improvements/08-case-study-pages.md)           | Disponible en el repo. Pendiente de revisión y publicación                     |
+| [09 · Enlaces desde perfiles propios](improvements/09-owned-backlinks.md)             | GitHub y DEV enlazan al apex. Pendiente actualizar los perfiles                |
+| [10 · LinkedIn como canal de captación](improvements/10-linkedin.md)                  | Pendiente validar el perfil y probar el canal                                  |
+| [11 · Distribución en DEV](improvements/11-devto-canonical.md)                        | Opcional tras tener la URL en producción                                       |
+| [12 · Contenido en español](improvements/12-spanish-version.md)                       | A evaluar según conversaciones y consultas                                     |
 
-**Long-tail con intención de compra y con pruebas reales.** Quien busca "migrate 2000 repositories Bitbucket to GitHub" o "secure LLM gateway for banks" tiene el problema hoy y presupuesto para resolverlo. Ahí tenemos casos reales del CV que casi nadie más puede enseñar.
-
-Temas prioritarios (en orden):
-
-1. Migración Bitbucket → GitHub y Jenkins → GitHub Actions a gran escala (más de 2.000 repos).
-2. Gateway seguro de IA/LLMs para empresas reguladas (banca): control de acceso, auditoría, protección de datos.
-3. Gestión de secretos e identidades de máquina en CI/CD y GitOps.
-4. Plataformas AWS/Azure para entornos regulados (landing zones, Kubernetes, GitOps).
-5. Seguridad de la cadena de suministro de contenedores.
-
-## Canales
-
-| Canal                        | Plazo    | Rol                                                      |
-| ---------------------------- | -------- | -------------------------------------------------------- |
-| Páginas de casos en la web   | Largo    | Posicionar long-tail y convertir visitas en contactos    |
-| dev.to (con `canonical_url`) | Medio    | Distribución y autoridad hacia el dominio                |
-| LinkedIn (perfil + Services) | Corto    | Contactos directos, RFPs, distribución de contenido      |
-| Plataformas freelance        | Corto    | Malt (UE/España), Contra, Toptal, Braintrust (pago USDC) |
-| GitHub / open source         | Continuo | Backlinks y credibilidad técnica                         |
-| Anuncios de pago             | —        | Descartado por ahora (CPC alto, intención difusa)        |
-
-## Flujo de contenido
-
-Un caso → página en la web → post en dev.to con `canonical_url` a la web → post en LinkedIn enlazando a la página. Un mismo texto, tres canales, y el posicionamiento se acumula en `www.marotodiego.com`.
-
-## Medición
-
-- Search Console + Bing Webmaster: consultas, impresiones, indexación.
-- Analítica sin cookies (sin banner RGPD): visitas, origen, clics en "Start a project".
-- UTMs en cada enlace publicado.
-- KPI real: emails recibidos por mes y de qué canal vienen.
-
-## Mejoras
-
-Cada mejora tiene su fichero en [`improvements/`](improvements/) con el problema, la mejora y el estado.
-
-| #   | Mejora                                                                                 | Tipo      | Estado    |
-| --- | -------------------------------------------------------------------------------------- | --------- | --------- |
-| 01  | [Origen canónico en www](improvements/01-canonical-www.md)                             | Técnica   | Hecho     |
-| 02  | [h1 con nombre y rol](improvements/02-h1-name-role.md)                                 | On-page   | Hecho     |
-| 03  | [Datos estructurados JSON-LD](improvements/03-structured-data.md)                      | On-page   | Hecho     |
-| 04  | [Content-type de imágenes generadas](improvements/04-generated-images-content-type.md) | Técnica   | Hecho     |
-| 05  | [Redirect del apex que conserve la ruta](improvements/05-apex-redirect-path.md)        | Infra     | Pendiente |
-| 06  | [Search Console y Bing Webmaster](improvements/06-search-console.md)                   | Medición  | Pendiente |
-| 07  | [Analítica sin cookies y UTMs](improvements/07-analytics.md)                           | Medición  | Pendiente |
-| 08  | [Páginas de casos (multi-página)](improvements/08-case-study-pages.md)                 | Contenido | Pendiente |
-| 09  | [Backlinks desde propiedades propias](improvements/09-owned-backlinks.md)              | Off-page  | Pendiente |
-| 10  | [LinkedIn: perfil y Service Page](improvements/10-linkedin.md)                         | Canal     | Pendiente |
-| 11  | [Cross-posting en dev.to con canonical](improvements/11-devto-canonical.md)            | Canal     | Pendiente |
-| 12  | [Versión en español (evaluar)](improvements/12-spanish-version.md)                     | Contenido | A evaluar |
-
-## Orden recomendado
-
-1. Desplegar 01–04 y validar la tarjeta en el Post Inspector de LinkedIn.
-2. 06 + 07: medir antes de empezar la campaña.
-3. 09 + 10: tareas rápidas que se hacen en una tarde.
-4. 08 con el primer caso (migración a GitHub), luego 11 para distribuirlo.
-5. 05 y 12 cuando lo anterior esté en marcha.
+El caso de IA para banca y los de seguridad y plataforma quedan como candidatos para una siguiente campaña. La inversión en anuncios se reevaluará si se valida la oferta y se puede medir el coste por oportunidad cualificada.

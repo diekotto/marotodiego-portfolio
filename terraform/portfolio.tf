@@ -64,6 +64,16 @@ resource "aws_cloudfront_cache_policy" "portfolio_cache" {
   }
 }
 
+resource "aws_cloudfront_function" "portfolio_routes" {
+  name    = "${var.client}-${var.project}-routes"
+  runtime = "cloudfront-js-2.0"
+  comment = "Redirect the apex and resolve static case study routes"
+  publish = true
+  code = templatefile("${path.module}/portfolio-routes.js.tftpl", {
+    apex_host = var.domain_name
+  })
+}
+
 resource "aws_cloudfront_distribution" "portfolio" {
   depends_on          = [aws_acm_certificate_validation.portfolio]
   aliases             = [aws_acm_certificate.portfolio.domain_name]
@@ -86,6 +96,11 @@ resource "aws_cloudfront_distribution" "portfolio" {
     viewer_protocol_policy = "redirect-to-https"
     cache_policy_id        = aws_cloudfront_cache_policy.portfolio_cache.id
     compress               = true
+
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.portfolio_routes.arn
+    }
   }
 
   # Use all CloudFront edge locations to improve initial server response time
@@ -237,6 +252,11 @@ resource "aws_api_gateway_deployment" "redirect_deployment" {
   depends_on = [
     aws_api_gateway_integration_response.root_integration_response
   ]
+
+  # API Gateway refuses to delete a deployment that a stage still points to.
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "aws_api_gateway_stage" "redirect_stage" {
@@ -269,8 +289,8 @@ resource "aws_route53_record" "redirect" {
   name    = var.domain_name
   type    = "A"
   alias {
-    name                   = aws_api_gateway_domain_name.redirect_custom_domain.regional_domain_name
-    zone_id                = aws_api_gateway_domain_name.redirect_custom_domain.regional_zone_id
+    name                   = aws_cloudfront_distribution.apex_redirect.domain_name
+    zone_id                = aws_cloudfront_distribution.apex_redirect.hosted_zone_id
     evaluate_target_health = false
   }
 }

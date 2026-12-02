@@ -1,30 +1,9 @@
-# 11 — Cross-posting en dev.to con canonical
+# 11 — Distribución en DEV
 
-**Estado:** pendiente (depende de [08](08-case-study-pages.md)) · **Tipo:** canal · **Impacto:** medio
+**Estado** · Opcional tras publicar la página de migración.
 
-## Problema
+En DEV, probar una pieza técnica autónoma para su audiencia, por ejemplo, cómo escoger los repositorios de un piloto de migración. Enlazar al caso y a la oferta cuando sirvan como referencia para el lector. Usar una UTM de campaña en ese enlace.
 
-El blog vive en dev.to. El contenido técnico trae visitas a dev.to, pero la autoridad SEO se queda en dev.to y no en el dominio propio. Si publicamos el mismo texto en la web y en dev.to sin marcar cuál es el original, Google puede elegir dev.to como canónico y la web pierde ese posicionamiento.
+Si se republica una copia del mismo artículo, usar `canonical_url` con la URL del original en `www`, sin UTMs. Es una señal de canonicalización y Google decide qué URL mostrar. Mantener el canonical propio de una pieza distinta. Comprobar el HTML publicado y evaluar las visitas o conversaciones atribuibles a DEV.
 
-## Mejora
-
-1. **El original vive en la web** (`/work/<slug>` o, más adelante, `/notes/<slug>`).
-2. En dev.to, publicar la copia con `canonical_url` en el front matter:
-
-   ```yaml
-   ---
-   title: Migrating 2,000+ repositories from Bitbucket to GitHub
-   canonical_url: https://www.marotodiego.com/work/github-migration
-   tags: devops, github, cicd, migration
-   ---
-   ```
-
-   dev.to muestra "Originally published at..." y le indica a Google cuál es el original.
-
-3. Al final de cada post de dev.to, una línea con la llamada a contactar y el enlace con UTMs (`utm_source=devto`).
-4. Revisar los posts antiguos de dev.to: los que traten de los temas prioritarios pueden enlazar a la web desde el final.
-
-## Verificación
-
-- En Search Console, la URL de la web aparece como canónica para las consultas del tema.
-- Visitas desde `utm_source=devto` en la analítica.
+[Guía del editor de DEV](https://dev.to/p/editor_guide) · [Canonicalización en Google](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls)
