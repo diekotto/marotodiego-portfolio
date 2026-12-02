@@ -3,11 +3,14 @@ const apexHost = ${jsonencode(apex_host)};
 function redirect(url, querystring) {
   // CloudFront passes the already-encoded names/values and exposes repeated
   // values as multiValue, including the first one.
+  // cloudfront-js-2.0 has no for...of: a syntax error there takes down every request.
   const parts = [];
-  for (const name of Object.keys(querystring)) {
-    const entry = querystring[name];
-    for (const item of entry.multiValue || [entry]) {
-      parts.push(name + '=' + item.value);
+  const names = Object.keys(querystring);
+  for (let i = 0; i < names.length; i++) {
+    const entry = querystring[names[i]];
+    const items = entry.multiValue || [entry];
+    for (let j = 0; j < items.length; j++) {
+      parts.push(names[i] + '=' + items[j].value);
     }
   }
 

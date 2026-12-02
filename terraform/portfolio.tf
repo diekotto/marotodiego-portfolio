@@ -252,6 +252,11 @@ resource "aws_api_gateway_deployment" "redirect_deployment" {
   depends_on = [
     aws_api_gateway_integration_response.root_integration_response
   ]
+
+  # API Gateway refuses to delete a deployment that a stage still points to.
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "aws_api_gateway_stage" "redirect_stage" {
