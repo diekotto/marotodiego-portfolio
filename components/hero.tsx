@@ -16,12 +16,13 @@ export default function Hero() {
             Open to new freelance engagements · worldwide
           </p>
 
-          <p className="mt-8 font-mono text-sm text-muted-foreground">
+          {/* h1 carries name + role (what people search for); the big headline is the pitch */}
+          <h1 className="mt-8 font-mono text-sm font-normal text-muted-foreground">
             {profile.name} <span className="text-primary">/</span> {profile.role}
-          </p>
-          <h1 className="mt-3 text-balance text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
-            {profile.headline}
           </h1>
+          <p className="mt-3 text-balance text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
+            {profile.headline}
+          </p>
           <p className="mt-6 max-w-xl text-lg text-muted-foreground">{profile.summary}</p>
 
           <div className="mt-10 flex flex-wrap gap-3">

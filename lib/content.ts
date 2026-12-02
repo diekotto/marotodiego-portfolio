@@ -1,5 +1,8 @@
 // Single source of truth for the portfolio copy. Keep it in sync with cv/diegomaroto-cv.pdf.
 
+// Canonical origin. Must be www: the apex domain only 301s "/" and returns 403 for every other path.
+export const siteUrl = 'https://www.marotodiego.com';
+
 export const contact = {
   email: 'hola@marotodiego.com',
   mailto: 'mailto:hola@marotodiego.com?subject=Freelance%20project%20enquiry',

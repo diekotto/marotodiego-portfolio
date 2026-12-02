@@ -4,7 +4,7 @@ import '@/app/globals.css';
 import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google';
 import { ThemeProvider } from '@/components/theme-provider';
 import Navbar from '@/components/navbar';
-import { contact, profile } from '@/lib/content';
+import { contact, profile, services, siteUrl } from '@/lib/content';
 
 const sans = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-sans' });
 const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-mono' });
@@ -12,7 +12,7 @@ const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variabl
 const title = 'Diego Maroto — Freelance Cloud & DevOps Architect';
 const description =
   'Freelance Cloud & DevOps architect working remotely for clients worldwide. AWS, Azure, Kubernetes, Terraform, CI/CD and security for regulated environments.';
-const url = 'https://marotodiego.com';
+const url = siteUrl;
 
 export const metadata: Metadata = {
   metadataBase: new URL(url),
@@ -36,15 +36,54 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title, description },
 };
 
+// Person + the freelance service they offer, so search engines (and AI answers) see a hireable service, not just a CV.
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: profile.name,
-  jobTitle: profile.role,
-  url,
-  email: contact.email,
-  address: { '@type': 'PostalAddress', addressLocality: 'Alicante', addressCountry: 'ES' },
-  sameAs: [contact.linkedin, contact.github, contact.blog],
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${url}/#person`,
+      name: profile.name,
+      jobTitle: profile.role,
+      url,
+      email: contact.email,
+      address: { '@type': 'PostalAddress', addressLocality: 'Alicante', addressCountry: 'ES' },
+      knowsLanguage: ['es', 'en'],
+      knowsAbout: [
+        'AWS',
+        'Azure',
+        'Kubernetes',
+        'Terraform',
+        'GitHub Actions',
+        'CI/CD',
+        'Platform engineering',
+        'Cloud security',
+      ],
+      sameAs: [contact.linkedin, contact.github, contact.blog],
+    },
+    {
+      '@type': 'ProfessionalService',
+      '@id': `${url}/#service`,
+      name: `${profile.name} — ${profile.role}`,
+      url,
+      email: contact.email,
+      image: `${url}/opengraph-image`,
+      description,
+      founder: { '@id': `${url}/#person` },
+      address: { '@type': 'PostalAddress', addressLocality: 'Alicante', addressCountry: 'ES' },
+      areaServed: 'Worldwide',
+      currenciesAccepted: 'EUR, USD, BTC',
+      paymentAccepted: 'Bank transfer, Bitcoin, Stablecoins',
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Services',
+        itemListElement: services.map((s) => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name: s.title, description: s.body },
+        })),
+      },
+    },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
