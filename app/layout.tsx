@@ -9,12 +9,9 @@ import { contact, profile, siteUrl } from '@/lib/content';
 const sans = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-sans' });
 const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-mono' });
 
-const defaultTitle = `${profile.name} — ${profile.role}`;
-
-// Defaults for every route (including 404). Pages override title/description/canonical.
+// Set titles on pages so Next can supply its own title on the built-in 404.
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: defaultTitle, template: `%s — ${profile.name}` },
   description: profile.summary,
   authors: [{ name: profile.name, url: siteUrl }],
   openGraph: { type: 'website', locale: 'en_US', siteName: 'marotodiego.com' },

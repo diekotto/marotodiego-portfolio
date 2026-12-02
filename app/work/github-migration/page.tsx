@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import { ArrowDownIcon, ArrowRightIcon } from 'lucide-react';
-import { contact, githubMigrationPath, siteUrl } from '@/lib/content';
+import { contact, githubMigrationPath, profile, siteUrl } from '@/lib/content';
 
 const title = 'Bitbucket & Jenkins to GitHub Migration Consulting';
 const description =
   'Plan and pilot your migration from Bitbucket and Jenkins to GitHub and GitHub Actions with an independent DevOps architect who led a 2,000+ repository migration.';
 
 export const metadata: Metadata = {
-  title,
+  title: `${title} — ${profile.name}`,
   description,
   alternates: { canonical: githubMigrationPath },
   openGraph: {

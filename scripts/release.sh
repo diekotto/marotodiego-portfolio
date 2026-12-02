@@ -23,14 +23,15 @@ dryrun=()
 echo "==> Building"
 npm ci
 npm run build
-for file in index.html robots.txt sitemap.xml opengraph-image apple-icon; do
-  [[ -f "out/$file" ]] || { echo "Expected out/$file not found" >&2; exit 1; }
-done
 
-# Next exports metadata images (opengraph-image, apple-icon, …) as extensionless PNGs.
-# Discover them instead of listing routes by hand (while-read: macOS ships bash 3.2, no mapfile).
+echo "==> Validating the static export"
+image_paths=$(node scripts/check-export.mjs)
 generated_images=()
-while IFS= read -r img; do generated_images+=("$img"); done < <(cd out && find . -type f ! -name '*.*' ! -path './_next/*' | sed 's#^\./##' | sort)
+image_excludes=()
+while IFS= read -r img; do
+  generated_images+=("$img")
+  image_excludes+=(--exclude "$img")
+done <<< "$image_paths"
 
 no_cache="max-age=0,no-cache,no-store,must-revalidate"
 
@@ -43,7 +44,7 @@ echo "==> Uploading HTML and other stable URLs (no-cache)"
 aws s3 sync out/ "$BUCKET" ${dryrun[@]+"${dryrun[@]}"} --region "$REGION" \
   --delete --cache-control "$no_cache" --exclude '_next/static/*' \
   --exclude 'robots.txt' --exclude 'sitemap.xml' \
-  --exclude 'opengraph-image' --exclude '*/opengraph-image' --exclude 'apple-icon'
+  "${image_excludes[@]}"
 
 # Next exports metadata images as extensionless PNGs at stable paths.
 echo "==> Uploading generated PNGs (no-cache)"
