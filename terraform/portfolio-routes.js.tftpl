@@ -1,0 +1,38 @@
+const apexHost = ${jsonencode(apex_host)};
+
+function redirect(url, querystring) {
+  // CloudFront passes the already-encoded names/values and exposes repeated
+  // values as multiValue, including the first one.
+  const parts = [];
+  for (const name of Object.keys(querystring)) {
+    const entry = querystring[name];
+    for (const item of entry.multiValue || [entry]) {
+      parts.push(name + '=' + item.value);
+    }
+  }
+
+  return {
+    statusCode: 301,
+    headers: {
+      location: { value: parts.length ? url + '?' + parts.join('&') : url },
+    },
+  };
+}
+
+function handler(event) {
+  const request = event.request;
+  const caseRoute = request.uri.match(/^(\/work\/[a-z0-9-]+)(\/|\.html)?$/);
+  const canonicalPath = caseRoute ? caseRoute[1] : request.uri;
+
+  if (request.headers.host.value.toLowerCase().split(':')[0] === apexHost) {
+    return redirect('https://www.' + apexHost + canonicalPath, request.querystring);
+  }
+
+  if (caseRoute) {
+    if (caseRoute[2]) return redirect(canonicalPath, request.querystring);
+    // Next's static export writes /work/<slug>.html with trailingSlash off.
+    request.uri = canonicalPath + '.html';
+  }
+
+  return request;
+}

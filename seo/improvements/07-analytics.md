@@ -1,37 +1,17 @@
-# 07 — Analítica sin cookies y UTMs
+# 07 — Medición de la campaña
 
-**Estado:** pendiente (falta elegir herramienta) · **Tipo:** medición · **Impacto:** alto
+**Estado** · Registro manual y convención de enlaces definidos. Analítica web opcional.
 
-## Problema
+Registrar cada **conversación cualificada**, sea por email, LinkedIn, plataforma o recomendación. Usar un registro privado con fecha, canal, organización, problema, estado y próximo paso. Anotar cuándo se envía una propuesta y cuándo se gana o pierde el contrato. Si el canal es incierto, preguntar cómo llegó o registrar «desconocido».
 
-La web no mide nada. Si lanzamos una campaña (LinkedIn, dev.to, plataformas) no sabremos qué canal trae visitas ni cuál trae contactos. Tampoco cuántos visitantes llegan a pulsar "Start a project".
+La página de migración incluye el asunto `GitHub migration assessment` y pide el origen del contacto como campo opcional del correo. El asunto identifica la oferta. Las UTMs identifican enlaces y serán observables si más adelante se integra analítica web.
 
-Restricción: una herramienta con cookies o datos personales obliga a poner un banner de consentimiento (RGPD/ePrivacy), que estropea la experiencia y el diseño.
+```text
+https://www.marotodiego.com/work/github-migration?utm_source=linkedin&utm_medium=post&utm_campaign=github-migration
+```
 
-## Mejora
+Para enlaces de campaña, usar `utm_source` para la plataforma, `utm_medium` para la ubicación (`post`, `profile`, `listing`) y `utm_campaign` para el nombre de la prueba. El clic en un `mailto:` es una señal intermedia. Las métricas comerciales son las conversaciones cualificadas, las propuestas y los contratos por canal.
 
-1. **Analítica sin cookies**, un único script ligero. Opciones:
+Si se selecciona una herramienta de analítica, evaluar los datos que recoge, cookies y tecnologías similares, finalidad, proveedor y retención en su configuración concreta. La ausencia de cookies por sí sola no determina las obligaciones de privacidad.
 
-   - **GoatCounter**: open source y gratis para uso personal; también se puede autoalojar.
-   - **Cloudflare Web Analytics**: gratis, pero añade la dependencia de Cloudflare.
-   - **Plausible**: de pago, con el panel más completo.
-
-   Criterios: sin cookies, script de menos de 5 KB, con eventos personalizados.
-
-2. **Evento de conversión** en los enlaces `mailto:` ("Start a project", "Hire me", email de contacto). Es el KPI real.
-
-3. **UTMs** en todo lo que publiquemos:
-
-   ```
-   https://www.marotodiego.com/?utm_source=linkedin&utm_medium=post&utm_campaign=github-migration
-   ```
-
-   Convención: `utm_source` = plataforma, `utm_medium` = post/profile/listing, `utm_campaign` = tema o caso.
-
-4. **Opcional**: un `subject` distinto en el `mailto` según la sección, para saber desde dónde contacta la gente aunque bloquee la analítica.
-
-## Verificación
-
-- El panel muestra visitas por fuente con UTMs.
-- Pulsar "Start a project" registra el evento.
-- No se crea ninguna cookie (DevTools → Application → Cookies, vacío).
+[Guía de medición de audiencia de la AEPD](https://www.aepd.es/guias/guia-cookies-analiticas-externas.pdf)

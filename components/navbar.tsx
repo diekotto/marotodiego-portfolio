@@ -2,15 +2,16 @@
 
 import { useEffect, useState } from 'react';
 import { MenuIcon, MoonIcon, SunIcon, XIcon } from 'lucide-react';
+import Link from 'next/link';
 import { useTheme } from 'next-themes';
 import { contact } from '@/lib/content';
 
 const navItems = [
-  { name: 'Services', href: '#services' },
-  { name: 'Work', href: '#work' },
-  { name: 'Engagement', href: '#engagement' },
-  { name: 'Experience', href: '#experience' },
-  { name: 'Open source', href: '#open-source' },
+  { name: 'Services', href: '/#services' },
+  { name: 'Work', href: '/#work' },
+  { name: 'Engagement', href: '/#engagement' },
+  { name: 'Experience', href: '/#experience' },
+  { name: 'Open source', href: '/#open-source' },
 ];
 
 function ThemeToggle() {
@@ -46,28 +47,28 @@ export default function Navbar() {
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-border bg-background/85 backdrop-blur-md">
       <div className="container flex h-14 items-center justify-between gap-4">
-        <a href="#top" className="shrink-0 font-mono text-sm font-medium">
+        <Link href="/#top" className="shrink-0 font-mono text-sm font-medium">
           diego<span className="text-primary">.</span>maroto
-        </a>
+        </Link>
 
         {/* Desktop nav — CSS breakpoint only, no JS media query (avoids hydration flash) */}
         <div className="hidden items-center gap-6 md:flex">
           {navItems.map((item) => (
-            <a
+            <Link
               key={item.name}
               href={item.href}
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               {item.name}
-            </a>
+            </Link>
           ))}
           <ThemeToggle />
-          <a
-            href="#contact"
+          <Link
+            href="/#contact"
             className="inline-flex h-9 items-center border border-primary/60 px-4 text-sm font-medium text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
           >
             Hire me
-          </a>
+          </Link>
         </div>
 
         <div className="flex items-center md:hidden">
@@ -86,15 +87,15 @@ export default function Navbar() {
 
       {isMenuOpen && (
         <div className="container flex flex-col border-t border-border pb-4 md:hidden">
-          {[...navItems, { name: 'Contact', href: '#contact' }].map((item) => (
-            <a
+          {[...navItems, { name: 'Contact', href: '/#contact' }].map((item) => (
+            <Link
               key={item.name}
               href={item.href}
               onClick={() => setIsMenuOpen(false)}
               className="border-b border-border py-3 text-muted-foreground transition-colors hover:text-foreground"
             >
               {item.name}
-            </a>
+            </Link>
           ))}
           <a
             href={contact.mailto}

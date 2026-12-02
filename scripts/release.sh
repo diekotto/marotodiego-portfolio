@@ -23,25 +23,36 @@ dryrun=()
 echo "==> Building"
 npm ci
 npm run build
-[[ -f out/index.html ]] || { echo "Build produced no out/index.html" >&2; exit 1; }
-
-echo "==> Uploading HTML (no-cache)"
-aws s3 sync out/ "$BUCKET" ${dryrun[@]+"${dryrun[@]}"} --region "$REGION" \
-  --cache-control "max-age=0,no-cache,no-store,must-revalidate" \
-  --exclude "*" --include "*.html"
-
-echo "==> Uploading assets (immutable, deleting stale files)"
-aws s3 sync out/ "$BUCKET" ${dryrun[@]+"${dryrun[@]}"} --region "$REGION" \
-  --delete --cache-control "max-age=31536000, immutable" --exclude "*.html"
-
-# Next exports metadata images (opengraph-image, apple-icon) as extensionless PNGs at stable paths.
-# sync can't infer their type and marks them immutable, so re-upload them as no-cache image/png.
-echo "==> Fixing content-type of generated images"
-for img in opengraph-image apple-icon; do
-  [[ -f "out/$img" ]] || { echo "Expected out/$img not found" >&2; exit 1; }
-  aws s3 cp "out/$img" "${BUCKET}${img}" ${dryrun[@]+"${dryrun[@]}"} --region "$REGION" \
-    --content-type image/png --cache-control "max-age=0,no-cache,no-store,must-revalidate"
+generated_images=(opengraph-image apple-icon work/github-migration/opengraph-image)
+for file in index.html work/github-migration.html robots.txt sitemap.xml "${generated_images[@]}"; do
+  [[ -f "out/$file" ]] || { echo "Expected out/$file not found" >&2; exit 1; }
 done
+
+no_cache="max-age=0,no-cache,no-store,must-revalidate"
+
+echo "==> Uploading build assets (immutable)"
+aws s3 sync out/_next/static/ "${BUCKET}_next/static/" ${dryrun[@]+"${dryrun[@]}"} --region "$REGION" \
+  --cache-control "max-age=31536000, immutable"
+
+echo "==> Uploading HTML and other stable URLs (no-cache)"
+aws s3 sync out/ "$BUCKET" ${dryrun[@]+"${dryrun[@]}"} --region "$REGION" \
+  --delete --cache-control "$no_cache" --exclude '_next/static/*' \
+  --exclude 'robots.txt' --exclude 'sitemap.xml' \
+  --exclude 'opengraph-image' --exclude '*/opengraph-image' --exclude 'apple-icon'
+
+# Next exports metadata images as extensionless PNGs at stable paths.
+echo "==> Uploading generated PNGs (no-cache)"
+for img in "${generated_images[@]}"; do
+  aws s3 cp "out/$img" "${BUCKET}${img}" ${dryrun[@]+"${dryrun[@]}"} --region "$REGION" \
+    --content-type image/png --cache-control "$no_cache"
+done
+
+# Force metadata replacement even when S3 sync would skip an unchanged object.
+echo "==> Uploading crawler metadata (no-cache)"
+aws s3 cp out/robots.txt "${BUCKET}robots.txt" ${dryrun[@]+"${dryrun[@]}"} --region "$REGION" \
+  --content-type text/plain --cache-control "$no_cache"
+aws s3 cp out/sitemap.xml "${BUCKET}sitemap.xml" ${dryrun[@]+"${dryrun[@]}"} --region "$REGION" \
+  --content-type application/xml --cache-control "$no_cache"
 
 if [[ -n "${CLOUDFRONT_DISTRIBUTION_ID:-}" && "${DRYRUN:-}" != "1" ]]; then
   echo "==> Invalidating CloudFront ${CLOUDFRONT_DISTRIBUTION_ID}"
